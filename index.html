@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Personal Smart Daily Calendar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f172a,#020617);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:'Segoe UI',sans-serif;
+}
+.calendar-card{
+    width:360px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(16px);
+    border-radius:26px;
+    box-shadow:0 25px 60px rgba(0,0,0,.6);
+    color:#fff;
+}
+.day-pill{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    padding:6px 18px;
+    border-radius:50px;
+    font-size:14px;
+}
+.event-item{
+    background:rgba(255,255,255,0.12);
+    border-left:5px solid #6366f1;
+    padding:10px;
+    border-radius:12px;
+    margin-bottom:10px;
+    font-size:14px;
+}
+.footer{
+    font-size:11px;
+    opacity:.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calendar-card p-4 text-center">
+
+    <div class="mb-3">
+        <span class="day-pill" id="dayName"></span>
+    </div>
+
+    <h2 class="fw-bold mb-0" id="dateText"></h2>
+    <div class="opacity-75" id="yearText"></div>
+
+    <hr class="my-3 text-light">
+
+    <h6 class="mb-3">Today's Events</h6>
+    <div id="eventBox"></div>
+
+    <div class="footer mt-3">
+        Personal Smart Calendar • Auto Year System
+    </div>
+
+</div>
+
+<script>
+/* ===============================
+   🔁 Recurring events (every year)
+   Format: "MM-DD"
+================================ */
+const recurringEvents = {
+    "01-01": ["New Year Celebration 🎉"],
+    "02-14": ["Self Care Day ❤️"],
+    "08-15": ["Independence Day 🇮🇳"],
+    "01-26": ["Republic Day 🇮🇳"],
+    "12-31": ["Year Review & Reflection 📒"]
+};
+
+/* ===============================
+   📌 Fixed-year events
+   Format: "YYYY-MM-DD"
+================================ */
+const fixedYearEvents = {
+    "2026-03-10": ["Personal Exam 📝"],
+    "2026-07-05": ["Special Trip ✈️"],
+    "2027-01-22": ["Family Function 🛕"]
+};
+
+function loadToday(){
+    const now = new Date();
+
+    const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const months = [
+        "January","February","March","April","May","June",
+        "July","August","September","October","November","December"
+    ];
+
+    const d = now.getDate();
+    const m = now.getMonth() + 1;
+    const y = now.getFullYear();
+
+    document.getElementById("dayName").innerText = days[now.getDay()];
+    document.getElementById("dateText").innerText = `${d} ${months[m-1]}`;
+    document.getElementById("yearText").innerText = y;
+
+    const mmdd = String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const ymd  = `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+
+    const box = document.getElementById("eventBox");
+    box.innerHTML = "";
+
+    let hasEvent = false;
+
+    if(recurringEvents[mmdd]){
+        recurringEvents[mmdd].forEach(e=>{
+            addEvent(e);
+            hasEvent = true;
+        });
+    }
+
+    if(fixedYearEvents[ymd]){
+        fixedYearEvents[ymd].forEach(e=>{
+            addEvent(e);
+            hasEvent = true;
+        });
+    }
+
+    if(!hasEvent){
+        box.innerHTML = "<div class='opacity-75'>No events today</div>";
+    }
+
+    function addEvent(text){
+        const div = document.createElement("div");
+        div.className = "event-item text-start";
+        div.innerText = "• " + text;
+        box.appendChild(div);
+    }
+}
+
+// initial load
+loadToday();
+
+// auto-update forever
+setInterval(loadToday, 60000);
+</script>
+
+</body>
+</html>
